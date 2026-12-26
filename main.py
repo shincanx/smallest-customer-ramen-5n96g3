@@ -35,7 +35,9 @@ the current directory when that variable is not set. It uses only the
 Python standard library, reads the artwork relative to its own location
 so the working directory never matters, and copies the bytes without
 re-encoding them, so the picture the judge sees is exactly the picture
-that was approved here.
+that was approved here. Before serving, the program also checks the
+artwork's PNG signature and size against the gate, the way the chef
+checks the tiny bowl once more before it reaches the mouse.
 """
 
 import os
@@ -49,6 +51,7 @@ def artwork_path():
 
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+GATE_BYTES = 1024 * 1024  # the sealed scorer's one-mebibyte ceiling
 
 
 def check_artwork(path):
@@ -64,7 +67,7 @@ def check_artwork(path):
     if signature != PNG_SIGNATURE:
         raise ValueError(f"{path} does not start with a PNG signature")
     size = os.path.getsize(path)
-    if size > 1024 * 1024:
+    if size > GATE_BYTES:
         raise ValueError(f"{path} is {size} bytes, over the 1 MiB gate")
     return size
 
